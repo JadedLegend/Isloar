@@ -9,3 +9,7 @@ The downloaded gamedev-skills/awesome-gamedev-agent-skills toolkit is shared wit
 - Packaging: godot-export
 
 If this checkout lacks the shared folder, report that rather than assuming the skills loaded. Target the installed Godot 4.4.1 Compatibility renderer, not the toolkit examples targeting 4.8. Keep player input separate from party decisions. Verify with the actual engine and inspect logs even on exit 0. Record physical device tests separately from APK creation.
+
+## Git workflow
+
+Use main for day-to-day work. Create a separate branch only if Michael explicitly asks for one or a repository rule requires it. Remove temporary branches after verifying their work is on main.
