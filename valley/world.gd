@@ -81,6 +81,10 @@ func _ground() -> void:
 	_label("Camp", CAMP + Vector2(0.0, 0.35), 0.9)
 	_lantern(Vector2(-3.55, 6.4))
 	_label("←  Mill road", Vector2(-3.62, 6.4), 1.48)
+	var road_sign := START + Vector2(1.12, -0.42)
+	craft.block(self, _point(road_sign, 0.57), Vector3(0.12, 1.14, 0.13), "6c5f53")
+	craft.block(self, _point(road_sign, 1.17), Vector3(1.62, 0.34, 0.14), "4e625e")
+	_label("Datura Street", road_sign + Vector2(0, 0.09), 1.42)
 
 func _settlement() -> void:
 	_house(Vector2(-8.7, -0.9), 3.1, 3.1)
@@ -155,6 +159,7 @@ func _ridge() -> void:
 	craft.taper(ridge_signal, Vector3.ZERO, 1.45, 0.21, 0.02, Craft.SIGNAL, 4)
 	craft.taper(ridge_signal, Vector3.UP * 0.78, 0.18, 0.07, 0.07, Craft.SIGNAL, 4)
 	_label("Ridge tower", RIDGE + Vector2(0, -1.65), 1.8)
+	_label("Datura trail", RIDGE + Vector2(2.08, -0.26), 1.25)
 	for point in [RIDGE + Vector2(-0.9, 0.25), RIDGE + Vector2(1.2, 0.05)]:
 		_lantern(point)
 

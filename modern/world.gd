@@ -7,6 +7,7 @@ const GARDEN := Vector2(-3.6, 7.0)
 const MART := Vector2(-5.7, -5.4)
 const LIBRARY := Vector2(5.55, -7.3)
 const LAMP := Vector2(0.7, -2.6)
+const TRAIL := Vector2(-10.05, -4.15)
 const ERA_SITE := Vector2(0, -2.3)
 const SHORTCUT_GATE := Rect2(-6.21, 3.66, 1.4, 0.29)
 
@@ -19,6 +20,8 @@ var irrigation: Node3D
 var footpath: Node3D
 var fence_gate: MeshInstance3D
 var produce: Node3D
+var mill_delivery: Node3D
+var grove_saplings: Node3D
 var lamp_head: MeshInstance3D
 var lamp_wire: Node3D
 var lamp_light: OmniLight3D
@@ -61,6 +64,10 @@ func update_state(state: Dictionary, ripe: bool) -> void:
 	footpath.visible = int(state["bank"]) == 2
 	fence_gate.visible = not footpath.visible
 	produce.visible = state["shared"]
+
+func set_hollowmere_outcome(route: int) -> void:
+	mill_delivery.visible = route in [1, 3]
+	grove_saplings.visible = route in [2, 3]
 
 func _process(_delta: float) -> void:
 	if era == Era.PRESENT:
@@ -158,6 +165,7 @@ func _town(town: Node3D) -> void:
 	for index in range(4):
 		craft.taper(produce, Vector3(MART.x + 1.02 + index * 0.18, 0.54, MART.y + 0.37), 0.30, 0.10, 0.026, "8cc17e", 6)
 
+	_hollowmere_road(town)
 	_building(town, LIBRARY + Vector2(0, -2.05), Vector3(5.6, 3.55, 3.7), "68777e", "373b57", "85a5bb")
 	_box(town, Vector3(LIBRARY.x, 3.08, LIBRARY.y + 0.05), Vector3(5.85, 0.19, 1.0), "b9a388")
 	_sign(town, "PUBLIC LIBRARY", Vector3(LIBRARY.x, 3.49, LIBRARY.y), "fde7c9")
@@ -196,6 +204,27 @@ func _town(town: Node3D) -> void:
 
 	for at in [Vector2(-9.3, 4.9), Vector2(-8.8, 9.6), Vector2(9.5, 4.1), Vector2(9.6, -6.2), Vector2(-9.4, -6.7)]:
 		_tree(town, at, "627864")
+
+func _hollowmere_road(town: Node3D) -> void:
+	_box(town, Vector3(TRAIL.x - 1.05, 0.012, TRAIL.y), Vector3(3.72, 0.048, 1.22), "827c69")
+	_box(town, Vector3(TRAIL.x, 0.83, TRAIL.y - 0.55), Vector3(0.12, 1.66, 0.15), "4c5354")
+	_box(town, Vector3(TRAIL.x, 1.51, TRAIL.y - 0.55), Vector3(1.85, 0.46, 0.17), "526268")
+	_sign(town, "←  Hollowmere trail", Vector3(TRAIL.x, 1.73, TRAIL.y - 0.38), "ffe2a6")
+
+	mill_delivery = Node3D.new()
+	town.add_child(mill_delivery)
+	for index in range(3):
+		var sack := Vector3(MART.x + 1.43 + 0.46 * index, 0.34, MART.y - 0.26)
+		craft.taper(mill_delivery, sack, 0.61, 0.22, 0.19, "c5aa80", 7)
+		_box(mill_delivery, sack + Vector3(0, 0.04, 0.20), Vector3(0.20, 0.13, 0.03), "678079")
+
+	grove_saplings = Node3D.new()
+	town.add_child(grove_saplings)
+	for index in range(3):
+		var root := Vector3(TRAIL.x - 0.95 + 0.82 * index, 0, TRAIL.y - 1.25)
+		craft.taper(grove_saplings, root + Vector3.UP * 0.22, 0.38, 0.19, 0.28, "9b7261", 7)
+		craft.taper(grove_saplings, root + Vector3.UP * 0.63, 0.77, 0.061, 0.037, "745849", 6)
+		craft.taper(grove_saplings, root + Vector3.UP * 1.04, 0.79, 0.29, 0.045, "8cac73", 8)
 
 func _home(town: Node3D) -> void:
 	_box(town, Vector3(5.2, 0.036, 8.69), Vector3(4.6, 0.14, 3.9), "ac8b72")

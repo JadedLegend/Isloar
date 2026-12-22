@@ -1,6 +1,7 @@
 extends Node3D
 
 const Checkpoint = preload("res://opening/checkpoint.gd")
+const ValleyProgress = preload("res://valley/progress.gd")
 const Controls = preload("res://opening/input.gd")
 const Interface = preload("res://opening/ui.gd")
 const World = preload("res://modern/world.gd")
@@ -11,11 +12,11 @@ const SAVE_VERSION := 1
 const SAVE_PATH := "user://datura-street.json"
 const GROW_SECONDS := 55
 const WATER_SECONDS := 28
-enum Site { HOME, GARDEN, MART, LIBRARY, LAMP, NONE }
+enum Site { HOME, GARDEN, MART, LIBRARY, LAMP, TRAIL, NONE }
 enum Escort { NONE, WALK, OFFER, JOINED, DECLINED }
 enum Service { STRIKE, GUARD, RIPOSTE, TARGET, RETRY, SAVE, NOTE, BACK }
 const SERVICE_LABELS := ["Strike", "Guard", "Riposte", "Target the service arm", "Try the arm again", "Retry saving the repair", "Copy the repair note", "Return to the Present"]
-const SITES := [World.HOME, World.GARDEN, World.MART, World.LIBRARY, World.LAMP]
+const SITES := [World.HOME, World.GARDEN, World.MART, World.LIBRARY, World.LAMP, World.TRAIL]
 @export var feel: Feel
 
 var path := str(ProjectSettings.get_setting("crucible/modern_checkpoint_path", SAVE_PATH))
@@ -34,6 +35,7 @@ var here := Site.NONE
 var velocity := Vector2.ZERO
 var feedback := ""
 var last_hud := ""
+var valley_route := 0
 
 func _ready() -> void:
 	if feel == null:
@@ -41,13 +43,23 @@ func _ready() -> void:
 	state = Checkpoint.load_document(path, SAVE_VERSION, _validate)
 	if state.is_empty():
 		state = _validate({"ready": 0, "watered": false, "basket": false, "shared": false, "ledger": 0, "archive": false, "bank": 0, "repair": false})
+	var valley_path := str(ProjectSettings.get_setting("crucible/valley_checkpoint_path", ValleyProgress.DEFAULT_PATH))
+	valley_route = int(ValleyProgress.load_state(valley_path, false, 0)["route"])
+	var arrived_from_valley := get_tree().has_meta(&"datura_trail_arrival")
+	if arrived_from_valley:
+		get_tree().remove_meta(&"datura_trail_arrival")
 	world = World.new()
 	add_child(world)
+	world.set_hollowmere_outcome(valley_route)
 	traveler = world.person(self, "52777d")
 	len = world.person(self, "7474a0")
-	traveler.position = Vector3(0, 0, 8.65)
-	len.position = Vector3(-0.95, 0, 8.75)
+	var spawn := Vector3(World.TRAIL.x, 0, World.TRAIL.y) if arrived_from_valley else Vector3(0, 0, 8.65)
+	traveler.position = spawn
+	len.position = spawn + Vector3(-0.65, 0, 0.6)
 	actor = len if state["leading_len"] else traveler
+	if arrived_from_valley:
+		here = _site()
+		feedback = _hollowmere_news()
 	if int(state["escort"]) in [Escort.WALK, Escort.OFFER]:
 		len.position = _len_meeting_position(int(state["escort"]))
 	service_drill.target_name = "service arm"
@@ -141,7 +153,7 @@ func choose(slot: int) -> void:
 						next["ledger"] = 3
 						message = "Mina signed tomorrow’s order forty years ago. Beside it is a sketch of the streetlamp. Take a look on your way back."
 					else:
-						message = "Mina keeps the strange entry open beside the register."
+						message = "Mina has a delivery of flour from Nessa’s mill." if valley_route in [1, 3] else "Mina keeps the strange entry open beside the register."
 				else:
 					next["basket"] = false
 					next["shared"] = true
@@ -153,6 +165,10 @@ func choose(slot: int) -> void:
 				message = _talk_at_library(next)
 			Site.LAMP:
 				message = _visit_lamp(next, slot)
+			Site.TRAIL:
+				get_tree().set_meta(&"hollowmere_road_arrival", true)
+				get_tree().call_deferred("change_scene_to_file", "res://valley/valley.tscn")
+				return
 	if not message.is_empty():
 		_apply_state(next, message, site == Site.HOME)
 
@@ -182,9 +198,9 @@ func _visit_lamp(next: Dictionary, slot: int) -> String:
 		Escort.OFFER:
 			if slot == 0:
 				next["escort"] = Escort.JOINED
-				return "Len joins you. Tap the leader button or press Tab to try seeing the street through his eyes."
+				return "Len joins you. Tap the leader button or press Tab to switch. The Hollowmere trail starts past the minimart."
 			next["escort"] = Escort.DECLINED
-			return "Len heads back to the library. You can come find him there."
+			return "Len heads back to the library. The Hollowmere trail starts past the minimart."
 	if int(state["ledger"]) == 3 and not state["lamp_checked"]:
 		next["lamp_checked"] = true
 		return "The pole is marked for tomorrow’s repair. The mark matches Len’s map. Take what you found back to him."
@@ -360,6 +376,9 @@ func _actions(site: Site) -> PackedStringArray:
 			if int(state["escort"]) == Escort.OFFER:
 				return ["Invite Len to travel", "Continue on your own"]
 			return ["Inspect the lamp"]
+		Site.TRAIL:
+			if int(state["escort"]) in [Escort.JOINED, Escort.DECLINED]:
+				return ["Take the trail to Hollowmere"]
 	return []
 
 func _refresh() -> void:
@@ -404,13 +423,19 @@ func _refresh() -> void:
 					detail = "Mina at the minimart takes produce for the free crate."
 			Site.MART:
 				goal = "Corner minimart"
-				detail = "Mina keeps an eye on the street from behind the counter."
+				detail = "Flour from Hollowmere is stacked by the door." if valley_route in [1, 3] else "Mina keeps an eye on the street from behind the counter."
 			Site.LIBRARY:
 				goal = "Public library"
 				detail = "Len has two maps of the street. The same lamppost is marked on both."
 			Site.LAMP:
 				goal = "The streetlamp"
 				detail = "A new wire runs down the pole." if state["repair"] else "The light keeps missing the same beat."
+			Site.TRAIL:
+				goal = "Hollowmere trail"
+				if int(state["escort"]) in [Escort.JOINED, Escort.DECLINED]:
+					detail = _hollowmere_news()
+				else:
+					detail = "The trail runs past the old forest. Finish the streetlamp investigation first."
 		if site == Site.NONE:
 			var current_level := level()
 			if current_level >= 2 and current_level <= 3:
@@ -448,6 +473,16 @@ func _next_quest_hint(default: String) -> String:
 		9:
 			return "Len is waiting at the lamp." if int(state["escort"]) == Escort.OFFER else ""
 	return default
+
+func _hollowmere_news() -> String:
+	match valley_route:
+		1:
+			return "Water reached the mill. The minimart has its first flour delivery from Hollowmere."
+		2:
+			return "Water reached the grove. Saplings from the nursery are planted by the trail."
+		3:
+			return "Hollowmere sent flour to the minimart and saplings for the trail."
+	return "Follow the trail through the forest to Hollowmere."
 
 func _site() -> Site:
 	if era != World.Era.PRESENT:

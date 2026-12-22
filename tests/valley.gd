@@ -23,6 +23,8 @@ func _play(together: bool, grove_only: bool = false) -> void:
 	var prefix := "user://test_valley_%d_%d_%d" % [OS.get_process_id(), Time.get_ticks_usec(), int(together)]
 	var reedbank := prefix + ".reedbank"
 	var valley := prefix + ".state"
+	var modern := prefix + ".datura"
+	ProjectSettings.set_setting("crucible/modern_checkpoint_path", modern)
 	ProjectSettings.set_setting("crucible/opening_checkpoint_path", reedbank)
 	ProjectSettings.set_setting("crucible/valley_checkpoint_path", valley)
 	_check(Checkpoint.save_state({"stage": 5, "route": 2 if together else 1, "decision": 1 if together else 2, "active": 1 if together else 0, "starter_complete": true}, reedbank), "isolated Reedbank checkpoint")
@@ -61,6 +63,7 @@ func _play(together: bool, grove_only: bool = false) -> void:
 	_key(KEY_E)
 	_check(not game.state["ivo"], "pressing the usual action cannot bypass the level")
 	_walk(game, [Vector2(-7.8, -10.8), World.PUMP])
+	_check(game.ui.first.text.contains("flour") and game.ui.second.text.contains("bridge"), "the first regulator fork shows its stakes before the player chooses")
 	_key(KEY_F if choose_grove else KEY_E)
 	_check(game.state["route"] == (2 if choose_grove else 1), "both regulator routes can be chosen by the same active character")
 	_check(game.world.mill_race.visible != choose_grove and game.world.grove_basin.visible == choose_grove, "the chosen service visibly runs and the other stays dry")
@@ -125,8 +128,20 @@ func _play(together: bool, grove_only: bool = false) -> void:
 	if not together:
 		_check(Progress.members(game.state) == [0] and game.state["leader"] == 0, "the full route is playable with one character")
 	_check_possible(game, valley, crossing)
-	current_scene = null
-	game.free()
+	var route := int(game.state["route"])
+	_check(game.ui.second.text.contains("Return to Datura Street"), "the ridge offers a clear route home")
+	_key(KEY_F)
+	await process_frame
+	await process_frame
+	await process_frame
+	var home = current_scene
+	_check(home != null and home.name == "DaturaStreet", "the ridge path returns to Datura Street")
+	if home != null and home.name == "DaturaStreet":
+		_check(home.world.mill_delivery.visible == (route in [1, 3]), "Datura's flour arrives only when the mill receives water")
+		_check(home.world.grove_saplings.visible == (route in [2, 3]), "Datura's saplings arrive only when the grove receives water")
+		_check(home.ui.status.text.to_lower().contains("flour" if route == 1 else "saplings"), "the return describes the actual consequence")
+		current_scene = null
+		home.free()
 
 	var restored = load("res://valley/valley.tscn").instantiate()
 	restored.clock = func() -> int: return now
@@ -150,7 +165,7 @@ func _play(together: bool, grove_only: bool = false) -> void:
 		ivo.walk(Vector2.RIGHT, 0.12)
 		_check(ivo._position(2).distance_to(World.MILL) > 0.2, "the resumed leader can walk out of the mill")
 		ivo.free()
-	for file in [valley, valley + ".bak", reedbank, reedbank + ".bak", risky]:
+	for file in [valley, valley + ".bak", reedbank, reedbank + ".bak", risky, modern, modern + ".bak"]:
 		if FileAccess.file_exists(file):
 			DirAccess.remove_absolute(file)
 
