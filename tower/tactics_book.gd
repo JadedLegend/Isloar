@@ -1,5 +1,8 @@
 extends CanvasLayer
 
+const ActionButton = preload("res://ui/action_button.gd")
+const TouchButtons = preload("res://ui/touch_buttons.gd")
+
 signal accepted(setups: Array, note: String)
 
 const Kits = preload("res://tower/loadouts.gd")
@@ -23,17 +26,15 @@ var add_button: Button
 var why: Label
 var note: LineEdit
 var done_button: Button
-var touch_index := -1
-var touch_button: Button
+var touch := TouchButtons.new()
 
 func _ready() -> void:
 	layer = 3
+	visibility_changed.connect(_cancel_if_hidden)
 	var theme := Theme.new()
 	theme.default_font_size = 22
 	theme.set_stylebox("panel", "PanelContainer", _style("171f29", "8b735b"))
-	theme.set_stylebox("normal", "Button", _style("263944", "738886"))
-	theme.set_stylebox("hover", "Button", _style("3b5358", "ded1a1"))
-	theme.set_stylebox("pressed", "Button", _style("4d6865", "ded1a1"))
+	ActionButton.style_theme(theme, 13, 8)
 	var panel := PanelContainer.new()
 	add_child(panel)
 	panel.theme = theme
@@ -209,7 +210,7 @@ func _refresh() -> void:
 	why.text = recent[member] if not recent[member].is_empty() else "No ability used in this trial yet."
 
 func _button(parent: Control, label: String, action: Callable) -> Button:
-	var button := Button.new()
+	var button := ActionButton.new()
 	button.text = label
 	button.custom_minimum_size.y = 45
 	button.focus_mode = Control.FOCUS_ALL
@@ -249,28 +250,13 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.device == InputEvent.DEVICE_ID_EMULATION:
 		if not note.get_global_rect().has_point(event.position):
 			get_viewport().set_input_as_handled()
-	elif event is InputEventScreenTouch:
-		if event.pressed and not event.canceled and touch_index == -1:
-			for button in input_buttons:
-				if button.is_visible_in_tree() and button.get_global_rect().has_point(event.position):
-					touch_index = event.index
-					touch_button = button
-					get_viewport().set_input_as_handled()
-					break
-		elif event.index == touch_index:
-			var button := touch_button
-			_release()
-			get_viewport().set_input_as_handled()
-			if not event.canceled and not button.disabled and button.is_visible_in_tree() and button.get_global_rect().has_point(event.position):
-				button.pressed.emit()
-	elif event is InputEventScreenDrag and event.index == touch_index:
-		get_viewport().set_input_as_handled()
+	else:
+		touch.handle(event, input_buttons, get_viewport())
 
 func _notification(what: int) -> void:
 	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_WINDOW_FOCUS_OUT]:
-		_release()
+		touch.cancel()
 
-func _release() -> void:
-	touch_index = -1
-	touch_button = null
-
+func _cancel_if_hidden() -> void:
+	if not visible:
+		touch.cancel()
