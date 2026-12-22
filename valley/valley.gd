@@ -35,14 +35,18 @@ var present_poses: Array[Transform3D] = []
 func _ready() -> void:
 	if feel == null:
 		feel = Feel.new()
+	var from_datura := get_tree().has_meta(&"hollowmere_road_arrival")
+	if from_datura:
+		get_tree().remove_meta(&"hollowmere_road_arrival")
 	var reedbank := Checkpoint.load_state(reedbank_path)
-	state = Progress.load_state(path, int(reedbank.get("decision", 0)) == 1, int(reedbank.get("route", 0)), int(reedbank.get("active", 0)), bool(reedbank.get("starter_complete", false)))
+	var starter_complete := from_datura or bool(reedbank.get("starter_complete", false))
+	state = Progress.load_state(path, int(reedbank.get("decision", 0)) == 1, int(reedbank.get("route", 0)), int(reedbank.get("active", 0)), starter_complete)
 	world = World.new()
 	add_child(world)
 	for member in range(Progress.NAMES.size()):
 		actors.append(world.make_person(Progress.NAMES[member], Color(World.CLOAKS[member])))
 	world.set_flow(int(state["route"]))
-	var starting_point: Vector2 = LANDMARKS[int(state["stop"])]
+	var starting_point: Vector2 = World.START if from_datura else LANDMARKS[int(state["stop"])]
 	var leading := int(state["leader"])
 	for member in range(actors.size()):
 		var standing := starting_point
@@ -121,7 +125,10 @@ func choose(index: int) -> void:
 			if save_failed and not _save():
 				_update_hud()
 				return
-			get_tree().change_scene_to_file("res://opening/present.tscn")
+			if index == 0:
+				_return_to_datura()
+			else:
+				get_tree().change_scene_to_file("res://opening/present.tscn")
 			return
 		Site.MILL, Site.GROVE:
 			changed = _visit_outlet(1 if site == Site.MILL else 2)
@@ -135,8 +142,10 @@ func choose(index: int) -> void:
 					if _save():
 						event_line = "The tower mark is saved."
 					_update_hud()
-				else:
+				elif index == 0:
 					_set_possible(true)
+				else:
+					_return_to_datura()
 				return
 			changed = Progress.finish(state)
 			event_line = "The tower answers the restored current. You can look into the Possible here." if changed else "The regulator needs water before the tower will answer."
@@ -184,6 +193,11 @@ func _possible_observation(site: Site) -> String:
 	if route in [2, 3]:
 		return "Young trees grow in lifted trays. The nursery sends them downriver to hold the banks."
 	return "The nursery trays stand empty. Stone holds the bank where the roots would have spread."
+
+func _return_to_datura() -> void:
+	ProjectSettings.set_setting(Checkpoint.REPLAY_SETTING, false)
+	get_tree().set_meta(&"datura_trail_arrival", true)
+	get_tree().change_scene_to_file("res://modern/present.tscn")
 
 func switch_leader() -> void:
 	if viewing_possible or Progress.members(state).size() < 2:
@@ -293,7 +307,7 @@ func _options(site: Site) -> PackedStringArray:
 	var route := int(state["route"])
 	match site:
 		Site.ROAD:
-			return ["Back to Reedbank"]
+			return ["Return to Datura Street", "Back to Reedbank"]
 		Site.MILL, Site.GROVE:
 			var outlet := 1 if site == Site.MILL else 2
 			if (int(state["survey"]) & (1 << (outlet - 1))) == 0:
@@ -305,7 +319,7 @@ func _options(site: Site) -> PackedStringArray:
 			if int(state["survey"]) != 3:
 				return ["Inspect the regulator"]
 			if route == 0:
-				return ["Send water to the mill", "Send water to the grove"]
+				return ["Supply the mill for flour", "Supply the grove and lift the bridge"]
 			if route in [1, 2] and bool(state["pin"]):
 				return ["Fit the pin and supply both"]
 		Site.CAMP:
@@ -322,7 +336,9 @@ func _options(site: Site) -> PackedStringArray:
 		Site.RIDGE:
 			if save_failed and state["finished"]:
 				return ["Retry tower checkpoint"]
-			return ["Look into the Possible" if state["finished"] else "Study the ridge tower"]
+			if state["finished"]:
+				return ["Look into the Possible", "Return to Datura Street"]
+			return ["Study the ridge tower"]
 		Site.IVO:
 			if Progress.can_invite_ivo(state):
 				return ["Invite Ivo", "Leave Ivo to his work"]
@@ -352,7 +368,7 @@ func _update_hud() -> void:
 		guidance = "Follow either route back to the mill or the nursery. You can return to the Present whenever you like."
 	elif bool(state["finished"]):
 		goal = "The ridge tower is marked"
-		guidance = "Look into the Possible at the tower, or keep exploring the valley."
+		guidance = "Look into the Possible from the tower, or take the ridge trail back to Datura Street."
 	elif surveyed != 3:
 		if surveyed == 0:
 			goal = "Survey the mill and grove"
@@ -367,7 +383,13 @@ func _update_hud() -> void:
 	else:
 		goal = "Follow the ridge road to the tower"
 		guidance = "The mill is running. Cross by the camp bridge, or repair the grove outlet." if route == 1 else "The north bridge is ready. The mill remains dry." if route == 2 else "Both outlets are running. Either bridge leads to the ridge."
-	if not viewing_possible and site == Site.IVO and not bool(state["ivo"]):
+	if not viewing_possible and site == Site.PUMP and surveyed == 3 and route == 0:
+		goal = "Choose where the water goes first"
+		guidance = "The mill can send flour to Datura Street. The grove can send saplings and open the north bridge."
+	elif not viewing_possible and site == Site.ROAD:
+		goal = "The valley road"
+		guidance = "The sign points home to Datura Street or back through Reedbank."
+	elif not viewing_possible and site == Site.IVO and not bool(state["ivo"]):
 		if Progress.can_invite_ivo(state):
 			guidance = "Ivo has been keeping the grove's trail marks. He offers to travel and keep watch."
 		else:

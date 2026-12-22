@@ -1,6 +1,8 @@
 extends SceneTree
 
 const World = preload("res://modern/world.gd")
+const ValleyWorld = preload("res://valley/world.gd")
+const ValleyProgress = preload("res://valley/progress.gd")
 var checks := 0
 var failures := 0
 var now := 1797810000
@@ -24,6 +26,9 @@ func _run() -> void:
 
 func _play(scene: PackedScene, reeds: bool) -> void:
 	var path := "user://test_datura_%d_%d_%d.json" % [OS.get_process_id(), Time.get_ticks_usec(), int(reeds)]
+	ProjectSettings.set_setting("crucible/modern_checkpoint_path", path)
+	ProjectSettings.set_setting("crucible/opening_checkpoint_path", path + ".reedbank")
+	ProjectSettings.set_setting("crucible/valley_checkpoint_path", path + ".valley")
 	var game = scene.instantiate()
 	game.path = path
 	game.clock = func() -> int: return now
@@ -32,6 +37,7 @@ func _play(scene: PackedScene, reeds: bool) -> void:
 	await process_frame
 	_check(game.era == World.Era.PRESENT and game.ui.place.text.contains("DATURA STREET"), "a fresh game starts on the residential lane")
 	_check(game.level() == 1 and not game.len.visible, "the first journey starts solo at level 1")
+	_check(game._actions(game.Site.TRAIL).is_empty(), "the trail points ahead to the post-intro expedition")
 	_walk(game, World.HOME)
 	_walk(game, Vector2(3.73, 8.0))
 	_check(game.actor.position.x > 3.5, "the porch doorway leads into the house")
@@ -152,10 +158,52 @@ func _play(scene: PackedScene, reeds: bool) -> void:
 	_walk(restored, World.GARDEN)
 	_key(KEY_E)
 	_check(bool(restored.state["watered"]) == reeds and int(restored.state["ready"]) == now + restored.GROW_SECONDS - (restored.WATER_SECONDS if reeds else 0), "a preserved reed bed actually waters new crops")
-	restored.free()
-	for file in [path, path + ".bak"]:
+	await _check_trail(restored, path)
+	for file in [path, path + ".bak", path + ".valley", path + ".valley.bak"]:
 		if FileAccess.file_exists(file):
 			DirAccess.remove_absolute(file)
+
+func _check_trail(game, path: String) -> void:
+	var valley_path := path + ".valley"
+	var fixture := ValleyProgress.new_state(false, 0)
+	ValleyProgress.survey(fixture, 1)
+	ValleyProgress.survey(fixture, 2)
+	ValleyProgress.route_water(fixture, 1)
+	ValleyProgress.finish(fixture)
+	fixture["stop"] = 5
+	_check(ValleyProgress.save_state(valley_path, fixture), "the trail fixture has an earlier ridge checkpoint")
+	var datura_before := FileAccess.get_file_as_string(path)
+	var valley_before := FileAccess.get_file_as_string(valley_path)
+	_walk(game, Vector2(0, 5.0))
+	_walk(game, Vector2(0, 2.1))
+	_walk(game, Vector2(-7.25, -4.1))
+	_walk(game, World.TRAIL)
+	await process_frame
+	_check(game.ui.first.text.contains("Take the trail to Hollowmere"), "you can walk up to a signposted exit after the intro")
+	current_scene = game
+	_tap(game.ui.first)
+	await process_frame
+	await process_frame
+	await process_frame
+	var valley = current_scene
+	_check(valley != null and valley.name == "Hollowmere", "the visible trail button opens Hollowmere directly")
+	if valley == null or valley.name != "Hollowmere":
+		return
+	_check(valley._position(int(valley.state["leader"])).distance_to(ValleyWorld.START) < 0.1, "arriving from Datura uses the road and keeps the old ridge checkpoint")
+	_check(valley.ui.first.text.contains("Return to Datura Street") and valley.ui.second.text.contains("Back to Reedbank"), "both roads are signposted and have clear destinations")
+	_tap(valley.ui.first)
+	await process_frame
+	await process_frame
+	await process_frame
+	var returned = current_scene
+	_check(returned != null and returned.name == "DaturaStreet", "the road action returns to Datura")
+	if returned == null or returned.name != "DaturaStreet":
+		return
+	_check(Vector2(returned.actor.position.x, returned.actor.position.z).distance_to(World.TRAIL) < 1.25, "returning lands at the Datura trailhead")
+	_check(returned.world.mill_delivery.visible and not returned.world.grove_saplings.visible, "a previously saved choice shows up when you return")
+	_check(FileAccess.get_file_as_string(path) == datura_before and FileAccess.get_file_as_string(valley_path) == valley_before, "walking between scenes does not rewrite either checkpoint")
+	current_scene = null
+	returned.free()
 
 func _check_earlier_checkpoint(scene: PackedScene) -> void:
 	var path := "user://test_datura_old_%d_%d.json" % [OS.get_process_id(), Time.get_ticks_usec()]
