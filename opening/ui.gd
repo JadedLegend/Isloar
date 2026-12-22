@@ -4,6 +4,7 @@ signal choice_requested(slot: int)
 signal switch_requested
 
 var place_title := "REEDBANK  /  THE PRESENT"
+var place: Label
 var objective: Label
 var status: Label
 var switcher: Button
@@ -54,7 +55,7 @@ func _ready() -> void:
 	introduction.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var headings := VBoxContainer.new()
 	introduction.add_child(headings)
-	var place := Label.new()
+	place = Label.new()
 	place.text = place_title
 	place.add_theme_color_override("font_color", Color("e8bb81"))
 	place.add_theme_font_size_override("font_size", 18)

@@ -13,12 +13,16 @@ var health := MAX_HEALTH
 var timer := 0.0
 var guard := 0.0
 var feedback := ""
+var target_name := "practice post"
+var windup_duration := 1.2
+var guard_duration := GUARD_TIME
+var finish_message := "Riposte landed. Return the practice gear and head for the gate."
 
 func begin() -> void:
 	health = MAX_HEALTH
 	guard = 0.0
 	phase = Phase.STRIKE
-	feedback = "Start with a strike against the practice post."
+	feedback = "Start with a strike against the %s." % target_name
 
 func tick(delta: float, near: bool) -> void:
 	guard = move_toward(guard, 0.0, delta)
@@ -38,13 +42,13 @@ func tick(delta: float, near: bool) -> void:
 		health = maxi(0, health - (14 - COAT_MITIGATION))
 		if health == 0:
 			phase = Phase.RESET
-			feedback = "Take a breath. Reset the drill when ready."
+			feedback = "Step back and catch your breath. Try again when ready."
 		else:
 			_windup("Your coat softened the hit. Guard as the arm swings.")
 
 func use(slot: int, near: bool) -> void:
 	if not near:
-		feedback = "Step up to the practice post."
+		feedback = "Step up to the %s." % target_name
 		return
 	match slot:
 		0:
@@ -53,21 +57,21 @@ func use(slot: int, near: bool) -> void:
 			elif phase == Phase.OPEN:
 				feedback = "You made an opening. Use Riposte."
 		1:
-			if phase == Phase.WINDUP and timer <= GUARD_TIME:
-				guard = GUARD_TIME
+			if phase == Phase.WINDUP and timer <= guard_duration:
+				guard = guard_duration
 				feedback = "Guard up."
 			elif phase == Phase.WINDUP:
 				feedback = "Wait for the warning to turn amber."
 		2:
 			if phase == Phase.OPEN:
 				phase = Phase.COMPLETE
-				feedback = "Riposte landed. Return the practice gear and head for the gate."
+				feedback = finish_message
 			else:
 				feedback = "Block a swing to set up Riposte."
 
 func _windup(message: String) -> void:
 	phase = Phase.WINDUP
-	timer = 1.2
+	timer = windup_duration
 	guard = 0.0
 	feedback = message
 
@@ -78,7 +82,7 @@ func cue() -> String:
 	if phase == Phase.WINDUP:
 		if guard > 0:
 			return "Guard up"
-		return "GUARD NOW" if timer <= GUARD_TIME else "Swing incoming"
+		return "GUARD NOW" if timer <= guard_duration else "Swing incoming"
 	if phase == Phase.OPEN:
 		return "OPEN"
 	return ""

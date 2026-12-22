@@ -1,8 +1,50 @@
 # Living design foundation
 
+## Current direction · A modern Present
+
+Start on a recognizable modern street. The player has a house and a garden in a residential lane, with a minimart and public library a short walk away. The story begins with ordinary work and familiar people. A broken streetlamp and two incompatible maps are the first clues that the neighborhood has other histories. Datura Street is the working name, drawn from *The Anchor*. The connection to Cryptic Syndicate's larger timeline remains open.
+
+### Start with these four sources
+
+- [Party RPG concept and development spec](../sources/Party%20RPG%20concept%20and%20development%20spec.md) gives the wider game, playable characters, and concrete links across eras.
+- [Party RPG design spec (working draft)](../sources/Party%20RPG%20design%20spec%20%28working%20draft%29.md), December 16, 2026, sets out what choices should feel like and how mysteries remain optional.
+- [PLAN](../sources/PLAN.md) is the original playable and technical scope.
+- *Cryptic Syndicate Learning.docx* is Michael's original creative reference in Documents. The Mine2ndMind reading copy is `Writing & Worlds/Cryptic Syndicate/Universe/Cryptic Syndicate Learning.md`. Start with Article IV on memory and the Past, Present, and Possible. *Episode 1 — The Anchor* offers an example of ordinary life becoming strange through a detail that repeats.
+
+### First playable block
+
+| Place | What you can do |
+| --- | --- |
+| Home and garden | Walk into the house, rest on the porch, plant and water a row of chard, then harvest it. |
+| Minimart | Help Mina recover a delivery book and share chard in the free produce crate. |
+| Library | Ask Len about the records. Walk into the drainage common in the Past or the lamp's service room in the Possible. |
+| Street and lane | Choose between reeds that water the garden and a footpath that shortens the walk to town. Bring back a repair note from the Possible to steady the streetlamp. |
+
+Villagers & Heroes places gardens alongside player housing and gives crops different uses. Watering can shorten the wait. The official community has also discussed the burden of tending every individual crop on a phone. Here, one action takes care of a whole row. Growth finishes between visits, ripe chard waits, and bringing a harvest to Mina changes something visible in town. [Game listing](https://play.google.com/store/apps/details?id=com.madotter.vhmmo), [developer gardening discussion](https://villagersandheroes.com/forums/threads/gardening-suggestions.4008/), [watering discussion](https://villagersandheroes.com/forums/threads/what-items-are-effective-for-quickly-increasing-gardening-and-ranching-skills.10299/), [mobile feedback](https://villagersandheroes.com/forums/threads/quality-of-life-needs-requests-as-of-may-2026.11681/page-5).
+
+The earlier Reedbank and Hollowmere playtests below are available from the porch. Their world content informed this prototype. The current opening and its saved decisions belong to Datura Street.
+
 **Michael’s brief:** “complex yet simple, and engaging but not engulfing.” Start with one life worth playing. Give the player room to develop several, bring them together, and eventually take on raids with a group they know intimately.
 
 [Player journey](#player-journey) · [Look and controls](#look-and-controls) · [Experiments](#experiments) · [Open questions](#open-questions) · [Sources](#sources)
+
+## The opening through level 9
+
+Michael’s direction, December 21, 2026. **Villagers & Heroes is the closest reference for the overall game, with Celtic Heroes a close second.** Use Celtic Heroes to study how an opening teaches the game. Its documented opening moves from navigation, conversation, targeting and a first skill to later training, equipment and travel. Each lesson belongs to work someone in the world asks you to do. This outlines the shape of the older quest chain, while recent patch notes confirm the game still has contextual combat prompts. [Celtic Heroes starting quest walkthrough](https://celticheroes.blogspot.com/2015/04/beginning-quest-chain-guide.html) · [December 2026 patch notes](https://www.celtic-heroes.com/news/yule-the-eternal-domain).
+
+The local Datura Street playtest uses quest milestones for levels 1–9. The chapter has three linked jobs and an optional garden and drainage route.
+
+| Level | What happens | What the player learns |
+| --- | --- | --- |
+| 1–4 | Start at home, take Mina’s delivery book errand, and bring the book back from Len. The signature points to the streetlamp. | Walk, talk, follow a local quest hint, carry an item, and turn it in. |
+| 5–8 | Read the lamp mark and ask Len for help. Take the wrench and jacket to the service room, target the jammed arm, block its swing and counter. Copy the repair note. | Inspect a clue, use an action in a new place, read a warning and time a defense. |
+| 9 | Walk with Len to the repaired lamp. His mother’s name is on tomorrow’s repair tag. He wants to find her other work and offers to join. | See why someone wants to travel with you. Invite him and switch leaders, or continue solo and ask him later. |
+
+The starter hints fade once the player resolves Len’s offer. Ivo’s level-3 recruitment belongs to the earlier Hollowmere playtest. A fuller equipment comparison and a first companion order are open for a later lesson.
+
+**Character selection and assignments.** Use one roster screen to choose who to play and send an available character on familiar work that runs while the game is closed. An away character is unavailable to select or group with. Show the expected return and likely reward before departure and leave someone playable. A few hours or a day are example durations. The person who went earns XP, may bring an item, and reports what they chose to do. Returns wait for the player, with no claim deadline or streak. The existing Hollowmere survey already makes a companion unavailable and credits that member on their return. The longer version should carry forward those rules and make sure a returned reward is applied once, even if the game closes during collection. Take the first test through one departure, one offline return, and one item or XP reward before adding more assignments.
+
+**Cognitive Drip.** The Mine2ndMind note `Writing & Worlds/Cognitive Drip/Cognitive Drip.md` describes small releases of integrated signal into fragmented systems. `Codex of Cogni-Function.md` explores that idea as substance and transformation. One mana-like experiment for Isloar is to spend a drop to hold two conflicting versions of a clue in view long enough to see what each remembers. At the library, both maps briefly show through each other and reveal a detail shared across eras. The player can follow the ordinary quest even with an empty reserve. Where Drip comes from, what restores it, and whether it also powers combat remain open.
 
 ## Player journey
 
@@ -46,9 +88,33 @@ Michael’s priorities, updated December 17, 2026. These describe the intended e
 - Keep the phone's action set to two to five skills with a left thumbstick. This drill uses a Quaywood blade and a quilted coat. The post's moving arm gives Guard a clear cue, the coat softens a missed block, and a successful block buys time for a counter. The timber, brass, and working quay keep practice grounded in Reedbank. Weapon families and gear progression are still open.
 - Companions are people who develop through their own experiences. Their history, preferences, and initiative belong to the character and carry between sessions. In the first local experiment, visiting the dry mill can change where Ivo starts his next survey, and he remembers where he went. The player's combat tactics still govern combat. Different AI and decision engines are part of the direction. This playtest runs a local decision engine.
 
+## Hollowmere world development
+
+River traffic, flour, and riverbank trees keep Hollowmere connected to Reedbank. The mill grinds grain for the quay. The grove raises saplings whose roots hold the banks in place. Old towers and water controls are part of daily work here. Start from what someone needs to get done today, then show what the same place could grow into.
+
+### First world slice · The Possible
+
+The ridge tower lets the player walk a possible Hollowmere shaped by the current regulator setting. Look around the mill and nursery and choose **Return to the Present** from anywhere. The tower saves before the visit. Walking and looking inside the Possible do not advance the campaign or earn rewards.
+
+| Water in the Present | Mill in the Possible | Grove in the Possible |
+| --- | --- | --- |
+| Mill only | The old wheel powers a flour loader. | Empty nursery trays and a stone bank stand where trees could grow. |
+| Grove only | The idle mill stores flour from Reedbank. | A working nursery sends saplings downriver. |
+| Both outlets repaired | The loader runs. | The nursery grows trees. |
+
+A player can think through the tradeoff, leave the game at a checkpoint, and come back to repair it at their own pace. The stronger reward to test is recognizing how a place changed. There is no deadline or attendance reward for visiting it.
+
+### Characters and tools
+
+**First draft for AI-assisted character creation.** Start with existing people from the same world. Give each proposal a home, a livelihood, a relationship with another character, a value that can pull them in a different direction from the party, and a way for the player to play them. For a first batch, use Ivo and Nessa as anchors. Ivo's interest in the trails and dry outlets already shows up in play. Nessa's relationships and whether she becomes playable are open design questions. A person can care about a decision even when they have no reason to agree with it.
+
+For a future player-facing creator, let the player describe the characters they want to make and decide which suggestions to keep for each person. Suggest ways the characters might know each other and disagree. Check each build against the abilities, origins, and equipment the game actually offers. Once a character enters play, save their starting traits and let their own experiences change how they make decisions, as Ivo's surveys already do.
+
+[PCGen](https://github.com/PCGen/pcgen) builds characters under tabletop rules. It can help compare equipment and build ideas in a scratch sheet. Crucible uses its own rules and has no PCGen imports. [CartographyAssets](https://cartographyassets.com/) is a reference for planning settlement, forest and river layouts. Check the individual asset's license before adapting it for the game.
+
 ## Open questions
 
-- Why would a player want Ivo to travel with them at level 3? Which later encounters could lead to other companions?
+- Does Len’s first walk give players enough reason to want him in the party? Which later encounters could lead to other companions?
 - What can an absent character decide independently? Where should they stop and ask? How should the player catch up after a month away?
 - Which changes should cross eras? Could a faction’s descendants remember the group but welcome one member personally?
 - What should a raid ask the player to notice and do that a routine cannot? Can the same encounter support a solo player’s group and friends playing together?

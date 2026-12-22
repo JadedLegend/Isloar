@@ -25,6 +25,12 @@ var pump_signal: MeshInstance3D
 var ridge_signal: Node3D
 var ivo_marker: Label3D
 var miller: Node3D
+var valley_environment: Environment
+var future_mill: Node3D
+var future_closed_mill: Node3D
+var future_nursery: Node3D
+var future_empty_nursery: Node3D
+var future_tower: Node3D
 var flow := 0
 var obstacles: Array[Rect2] = []
 var trees: Array[Node3D] = []
@@ -38,6 +44,8 @@ func _ready() -> void:
 	_regulator()
 	_ridge()
 	set_flow(0)
+	_possible_landmarks()
+	set_possible(false)
 
 func _exit_tree() -> void:
 	craft.free()
@@ -150,6 +158,57 @@ func _ridge() -> void:
 	for point in [RIDGE + Vector2(-0.9, 0.25), RIDGE + Vector2(1.2, 0.05)]:
 		_lantern(point)
 
+func _possible_landmarks() -> void:
+	future_tower = _future_prop(RIDGE + Vector2(0, -2.15))
+	var tower_beam := craft.block(future_tower, Vector3.UP * 3.65, Vector3(0.18, 6.6, 0.18), Craft.SIGNAL)
+	_glow(tower_beam)
+	for offset in [-1.05, 1.05]:
+		craft.block(future_tower, Vector3(offset, 1.65, 0), Vector3(0.42, 3.3, 0.53), "415e68")
+		_glow(craft.block(future_tower, Vector3(offset, 3.34, 0), Vector3(0.56, 0.14, 0.6), Craft.SIGNAL))
+	craft.block(future_tower, Vector3.UP * 3.2, Vector3(2.55, 0.21, 0.6), "739a9f")
+
+	future_mill = _future_prop(MILL + Vector2(1.5, -1.0))
+	future_closed_mill = _future_prop(MILL + Vector2(1.5, -1.0))
+	craft.block(future_mill, Vector3.UP * 0.37, Vector3(1.75, 0.72, 1.16), "476068")
+	_glow(craft.block(future_mill, Vector3(0, 0.63, 0.59), Vector3(1.68, 0.08, 0.05), Craft.SIGNAL))
+	for index in range(3):
+		var sack := Vector3(-0.57 + 0.52 * index, 0.92, 0)
+		craft.taper(future_mill, sack, 0.47, 0.23, 0.19, "dbbc8e", 7)
+		craft.block(future_closed_mill, Vector3(sack.x, 0.23, 0), Vector3(0.45, 0.46, 0.65), "846e56")
+
+	future_nursery = _future_prop(GROVE + Vector2(1.0, -1.15))
+	future_empty_nursery = _future_prop(GROVE + Vector2(1.0, -1.15))
+	for index in range(3):
+		var x := -0.67 + float(index) * 0.60
+		craft.block(future_nursery, Vector3(x, 0.42, 0), Vector3(0.48, 0.20, 0.81), "4c6965")
+		_glow(craft.block(future_nursery, Vector3(x, 0.50, 0.41), Vector3(0.41, 0.075, 0.045), Craft.SIGNAL))
+		craft.taper(future_nursery, Vector3(x, 0.79, 0), 0.53, 0.065, 0.035, "695346", 6)
+		craft.taper(future_nursery, Vector3(x, 1.05, 0), 0.58, 0.23, 0.035, "8cbe84", 6)
+		craft.block(future_empty_nursery, Vector3(x, 0.19, 0), Vector3(0.54, 0.38, 0.81), "777673")
+
+func _future_prop(at: Vector2) -> Node3D:
+	var prop := Node3D.new()
+	prop.position = _point(at)
+	add_child(prop)
+	return prop
+
+func _glow(mesh: MeshInstance3D) -> void:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color("98ece4")
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mesh.material_override = material
+
+func set_possible(enabled: bool) -> void:
+	future_tower.visible = enabled
+	future_mill.visible = enabled and flow in [1, 3]
+	future_closed_mill.visible = enabled and flow == 2
+	future_nursery.visible = enabled and flow in [2, 3]
+	future_empty_nursery.visible = enabled and flow == 1
+	miller.visible = not enabled
+	ridge_signal.visible = not enabled and flow > 0
+	valley_environment.fog_light_color = Color("657da2") if enabled else Color("7b8c89")
+	valley_environment.ambient_light_color = Color("c4d9f3") if enabled else Color("d4dbc1")
+
 func set_flow(route: int) -> void:
 	flow = route
 	mill_race.visible = route in [1, 3]
@@ -223,6 +282,7 @@ func reveal_traveler(eye: Vector3, traveler: Vector3) -> void:
 
 func _light_valley() -> void:
 	var env := Environment.new()
+	valley_environment = env
 	env.background_mode = Environment.BG_SKY
 	var sky_shader := ProceduralSkyMaterial.new()
 	sky_shader.sky_top_color = Color("486d93")

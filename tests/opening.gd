@@ -9,10 +9,9 @@ func _initialize() -> void:
 
 func _run() -> void:
 	await process_frame
-	var scene_path := str(ProjectSettings.get_setting("application/run/main_scene"))
-	var scene := load(scene_path) as PackedScene
+	var scene := load("res://opening/present.tscn") as PackedScene
 	if scene == null:
-		_check(false, "normal game entry loads")
+		_check(false, "Reedbank playtest entry loads")
 		quit(1)
 		return
 	var prefix := "user://test_hollowmere_%d_%d" % [OS.get_process_id(), Time.get_ticks_usec()]

@@ -12,7 +12,7 @@ func _run() -> void:
 	var checkpoint := "user://test_tower_entry_%d_%d.json" % [OS.get_process_id(), Time.get_ticks_usec()]
 	ProjectSettings.set_setting("crucible/tower_profile_path", checkpoint + ".profile")
 	_check(Checkpoint.save_state({"stage": 5, "route": 1, "decision": 2, "active": 0}, checkpoint), "test checkpoint saved in isolation")
-	var opening = load(str(ProjectSettings.get_setting("application/run/main_scene"))).instantiate()
+	var opening = load("res://opening/present.tscn").instantiate()
 	opening.checkpoint_path = checkpoint
 	root.add_child(opening)
 	current_scene = opening

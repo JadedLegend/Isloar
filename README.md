@@ -2,15 +2,25 @@
 
 Isloar is just the folder. Crucible is a working title.
 
-## Play the Crucible playtest
+## Play Datura Street
 
-Open [Crucible.exe](build/starter/Crucible.exe) on Windows, or use [Crucible.apk](build/starter/Crucible.apk) on Android. At a first visit to Reedbank, signal the bridge, make a choice at the sluice, and try Mara's practice post. The post teaches Strike, Guard, and Riposte in sequence. The amber warning signals when to guard. Rest at the far gate to save and open the way.
+Open [Crucible.exe](build/datura-intro/Crucible.exe) on Windows or [Crucible.apk](build/datura-intro/Crucible.apk) on Android. You begin at home in the residential lane. Cross the street and talk to Mina at the minimart to start the delivery book quest. Check the streetlamp after bringing back her book. Len can help you investigate the lamp's service room. Bring the note back to him, then walk to the lamp together. You'll reach level 9 when you read the repair tag with him. You can invite Len or keep traveling solo.
+
+You can plant at home or visit the drainage common from the library along the way. Repairs and the drainage choice show up around the street when you return.
+
+On Windows, use WASD or the arrows to walk and E, F, or R to choose the on-screen actions. On Android, drag on the left and tap the actions on the right. After inviting Len, use Tab or the leader button to switch. The garden keeps growing between visits. Your actions save locally, and the next launch starts at home.
+
+## Earlier Reedbank and Hollowmere playtest
+
+Choose **Open Reedbank playtest** from the porch in Datura Street. Relaunch Crucible when you want to go back to Datura Street. At a first visit to Reedbank, signal the bridge, make a choice at the sluice, and try Mara's practice post. The post teaches Strike, Guard, and Riposte in sequence. The amber warning signals when to guard. Rest at the far gate to save and open the way.
 
 - On Windows, move with WASD or the arrows. Use E, F, and R for visible actions, or click a button. Tab changes leaders once you have a companion.
 - On Android, drag the thumbstick on the left and tap action buttons on the right. When you have a companion, tap the leader button to switch.
 - If your saved game starts at the open gate, choose **Replay solo starter** to try the new opening in a separate save. **Return to main journey** at the replay gate opens your regular save again. Relaunching the game also opens the regular save.
 
-Walk through the opened gate or choose **Enter Hollowmere** to keep exploring. Survey the mill race and the grove basin before making a choice at the river regulator. The grove raises a second bridge, and the mill gets its grain wheel working. Bring a recovered pin back to the regulator if you want to supply both. Ivo can join near the grove at level 3. Camp saves and shows individual progress. After surveying both outlets, you can send an available companion to repeat the route. They choose where to start based on what they care about and what they have seen.
+Walk through the opened gate or choose **Enter Hollowmere** to keep exploring. Survey the mill race and the grove basin before making a choice at the river regulator. The grove raises a second bridge, and the mill gets its grain wheel working. Bring a recovered pin back to the regulator if you want to supply both. At the ridge tower, study the restored current and choose **Look into the Possible**. You can walk back to the mill and nursery to see where your choice might lead. **Return to the Present** takes you back to the saved tower.
+
+Ivo can join near the grove at level 3. Camp saves and shows individual progress. After surveying both outlets, you can send an available companion to repeat the route. They choose where to start based on what they care about and what they have seen.
 
 You can take the other choice at the valley road, **Visit the tower trial**, for combat practice. The practice party is separate from the travelers in your campaign. Start any of the four trials or replay them freely. Click or tap an enemy to focus it. On Windows use Q, E, and R for your role's abilities, Space to pause and issue orders, F to order the Arcanist to interrupt, and 1–4 if you want to switch characters. The on-screen buttons provide the same controls on Android. Use the combat panel's **Reedbank** button to go back to your saved journey.
 
