@@ -112,6 +112,10 @@ For a future player-facing creator, let the player describe the characters they 
 
 [PCGen](https://github.com/PCGen/pcgen) builds characters under tabletop rules. It can help compare equipment and build ideas in a scratch sheet. Crucible uses its own rules and has no PCGen imports. [CartographyAssets](https://cartographyassets.com/) is a reference for planning settlement, forest and river layouts. Check the individual asset's license before adapting it for the game.
 
+## Tower board defense · proposed experiment
+
+Keep this separate from the current tower encounters and campaign progress. Try one short lane with one wave and three cards based on existing Tower roles: Vanguard blocks, Ranger attacks from a distance, and Apothecary supports nearby allies. Pick a card, place it on a marked spot, then start the wave and watch the team act. Make each card's reach and job visible before starting, and let the player retry freely. The first question is whether changing where the same team stands changes the result in a way the player can see. No summoning or new progression system is needed for that test.
+
 ## Open questions
 
 - Does Len’s first walk give players enough reason to want him in the party? Which later encounters could lead to other companions?

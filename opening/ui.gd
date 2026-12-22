@@ -1,5 +1,8 @@
 extends CanvasLayer
 
+const ActionButton = preload("res://ui/action_button.gd")
+const TouchButtons = preload("res://ui/touch_buttons.gd")
+
 signal choice_requested(slot: int)
 signal switch_requested
 
@@ -15,8 +18,7 @@ var root_layer: Control
 const Stick = preload("res://opening/stick.gd")
 var controls: Label
 var action_panel: PanelContainer
-var action_finger := -1
-var touch_button: Button
+var touch := TouchButtons.new()
 
 func _ready() -> void:
 	var theme := Theme.new()
@@ -31,14 +33,7 @@ func _ready() -> void:
 	card.content_margin_top = 10
 	card.content_margin_bottom = 10
 	theme.set_stylebox("panel", "PanelContainer", card)
-	var button_style := card.duplicate() as StyleBoxFlat
-	button_style.bg_color = Color("253b43")
-	button_style.border_color = Color("91c8b6")
-	theme.set_stylebox("normal", "Button", button_style)
-	var hover := button_style.duplicate() as StyleBoxFlat
-	hover.bg_color = Color("385c61")
-	theme.set_stylebox("hover", "Button", hover)
-	theme.set_stylebox("pressed", "Button", hover)
+	ActionButton.style_theme(theme, 16, 10)
 
 	var layer := Control.new()
 	root_layer = layer
@@ -69,7 +64,7 @@ func _ready() -> void:
 	status.add_theme_font_size_override("font_size", 18)
 	headings.add_child(status)
 
-	switcher = Button.new()
+	switcher = ActionButton.new()
 	layer.add_child(switcher)
 	switcher.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	switcher.offset_left = -306
@@ -119,7 +114,7 @@ func attach_movement(input: Node) -> void:
 	thumbstick.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 func _button(parent: Control, slot: int) -> Button:
-	var button := Button.new()
+	var button := ActionButton.new()
 	button.custom_minimum_size.y = 52
 	button.focus_mode = Control.FOCUS_NONE
 	parent.add_child(button)
@@ -149,30 +144,12 @@ func update_content(goal: String, news: String, lead: String, options: PackedStr
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.device == InputEvent.DEVICE_ID_EMULATION:
 		get_viewport().set_input_as_handled()
-	elif event is InputEventScreenTouch:
-		if event.pressed and not event.canceled and action_finger == -1:
-			for button in [first, second, third, switcher]:
-				if button.is_visible_in_tree() and button.get_global_rect().has_point(event.position):
-					action_finger = event.index
-					touch_button = button
-					get_viewport().set_input_as_handled()
-					break
-		elif event.index == action_finger:
-			var button := touch_button
-			_clear_touch()
-			get_viewport().set_input_as_handled()
-			if not event.canceled and button.is_visible_in_tree() and button.get_global_rect().has_point(event.position):
-				button.pressed.emit()
-	elif event is InputEventScreenDrag and event.index == action_finger:
-		get_viewport().set_input_as_handled()
+	else:
+		touch.handle(event, [first, second, third, switcher], get_viewport())
 
 func _notification(what: int) -> void:
 	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_WINDOW_FOCUS_OUT]:
-		_clear_touch()
-
-func _clear_touch() -> void:
-	action_finger = -1
-	touch_button = null
+		touch.cancel()
 
 func _touch() -> bool:
 	return DisplayServer.is_touchscreen_available() or OS.has_feature("mobile")
