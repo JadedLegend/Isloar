@@ -29,6 +29,8 @@ var last_site := Site.NONE
 var last_hud := ""
 var lead_velocity := Vector2.ZERO
 var companion_decisions := CompanionLife.new()
+var viewing_possible := false
+var present_poses: Array[Transform3D] = []
 
 func _ready() -> void:
 	if feel == null:
@@ -70,7 +72,8 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	walk(inputs.movement(), delta)
-	_check_assignment()
+	if not viewing_possible:
+		_check_assignment()
 
 func walk(direction: Vector2, delta: float) -> void:
 	var lead := int(state["leader"])
@@ -105,6 +108,13 @@ func choose(index: int) -> void:
 	if index < 0 or index >= options.size():
 		return
 	event_line = ""
+	if viewing_possible:
+		if index == 0:
+			_set_possible(false)
+		else:
+			event_line = _possible_observation(site)
+			_update_hud()
+		return
 	var changed := false
 	match site:
 		Site.ROAD:
@@ -120,8 +130,16 @@ func choose(index: int) -> void:
 		Site.CAMP:
 			changed = _visit_camp(index)
 		Site.RIDGE:
+			if state["finished"]:
+				if save_failed:
+					if _save():
+						event_line = "The tower mark is saved."
+					_update_hud()
+				else:
+					_set_possible(true)
+				return
 			changed = Progress.finish(state)
-			event_line = "The ridge answers the restored current. You've marked this place in the Present." if changed else "The regulator needs water before the tower will answer."
+			event_line = "The tower answers the restored current. You can look into the Possible here." if changed else "The regulator needs water before the tower will answer."
 		Site.IVO:
 			if index == 0:
 				changed = Progress.invite_ivo(state)
@@ -137,8 +155,38 @@ func choose(index: int) -> void:
 	_update_actors()
 	_update_hud()
 
+func _set_possible(enabled: bool) -> void:
+	viewing_possible = enabled
+	if enabled:
+		for actor in actors:
+			present_poses.append(actor.transform)
+		actors[2].visible = bool(state["ivo"]) and Progress.members(state).has(2)
+		world.ivo_marker.hide()
+		ui.place.text = "HOLLOWMERE  /  THE POSSIBLE"
+	else:
+		for member in actors.size():
+			actors[member].transform = present_poses[member]
+		present_poses.clear()
+		_update_actors()
+		ui.place.text = ui.place_title
+	lead_velocity = Vector2.ZERO
+	last_site = _site()
+	world.set_possible(enabled)
+	_move_camera(0.0)
+	_update_hud()
+
+func _possible_observation(site: Site) -> String:
+	var route := int(state["route"])
+	if site == Site.MILL:
+		if route in [1, 3]:
+			return "A water-fed loader rolls sacks out of Nessa's mill. The old wheel still turns beneath it."
+		return "The loader is unlit. The mill has become a storehouse for flour brought up from Reedbank."
+	if route in [2, 3]:
+		return "Young trees grow in lifted trays. The nursery sends them downriver to hold the banks."
+	return "The nursery trays stand empty. Stone holds the bank where the roots would have spread."
+
 func switch_leader() -> void:
-	if Progress.members(state).size() < 2:
+	if viewing_possible or Progress.members(state).size() < 2:
 		return
 	Progress.cycle_leader(state)
 	lead_velocity = Vector2.ZERO
@@ -235,6 +283,13 @@ func _candidates() -> Array[int]:
 	return people
 
 func _options(site: Site) -> PackedStringArray:
+	if viewing_possible:
+		var options := PackedStringArray(["Return to the Present"])
+		if site == Site.MILL:
+			options.append("Look at the mill")
+		elif site == Site.GROVE:
+			options.append("Look at the nursery")
+		return options
 	var route := int(state["route"])
 	match site:
 		Site.ROAD:
@@ -265,8 +320,9 @@ func _options(site: Site) -> PackedStringArray:
 				return ["Rest and check progress", "Delegate the survey"]
 			return ["Rest and check progress"]
 		Site.RIDGE:
-			if not bool(state["finished"]):
-				return ["Study the ridge tower"]
+			if save_failed and state["finished"]:
+				return ["Retry tower checkpoint"]
+			return ["Look into the Possible" if state["finished"] else "Study the ridge tower"]
 		Site.IVO:
 			if Progress.can_invite_ivo(state):
 				return ["Invite Ivo", "Leave Ivo to his work"]
@@ -277,7 +333,7 @@ func _site() -> Site:
 	var nearest := 1.75
 	var selected := Site.NONE
 	for index in LANDMARKS.size():
-		if index == Site.IVO and bool(state["ivo"]):
+		if index == Site.IVO and (viewing_possible or bool(state["ivo"])):
 			continue
 		var distance := point.distance_to(LANDMARKS[index])
 		if distance < nearest:
@@ -291,9 +347,12 @@ func _update_hud() -> void:
 	var route := int(state["route"])
 	var goal := ""
 	var guidance := ""
-	if bool(state["finished"]):
+	if viewing_possible:
+		goal = "One possible Hollowmere"
+		guidance = "Follow either route back to the mill or the nursery. You can return to the Present whenever you like."
+	elif bool(state["finished"]):
 		goal = "The ridge tower is marked"
-		guidance = "Rest at camp or return to either outlet to see what changed."
+		guidance = "Look into the Possible at the tower, or keep exploring the valley."
 	elif surveyed != 3:
 		if surveyed == 0:
 			goal = "Survey the mill and grove"
@@ -308,12 +367,12 @@ func _update_hud() -> void:
 	else:
 		goal = "Follow the ridge road to the tower"
 		guidance = "The mill is running. Cross by the camp bridge, or repair the grove outlet." if route == 1 else "The north bridge is ready. The mill remains dry." if route == 2 else "Both outlets are running. Either bridge leads to the ridge."
-	if site == Site.IVO and not bool(state["ivo"]):
+	if not viewing_possible and site == Site.IVO and not bool(state["ivo"]):
 		if Progress.can_invite_ivo(state):
 			guidance = "Ivo has been keeping the grove's trail marks. He offers to travel and keep watch."
 		else:
 			guidance = "Ivo checks the old trail marks near the grove."
-	elif site == Site.CAMP:
+	elif not viewing_possible and site == Site.CAMP:
 		if choosing_assignment:
 			guidance = "Choose who takes the route you walked."
 			for member in _candidates():
@@ -328,7 +387,7 @@ func _update_hud() -> void:
 		guidance = event_line
 	if save_failed:
 		guidance += " The checkpoint couldn't save. Rest at camp to retry."
-	var lead: String = Progress.NAMES[int(state["leader"])] if Progress.members(state).size() > 1 else ""
+	var lead: String = Progress.NAMES[int(state["leader"])] if not viewing_possible and Progress.members(state).size() > 1 else ""
 	var options := _options(site)
 	var fingerprint := str([goal, guidance, lead, options])
 	if fingerprint != last_hud:
