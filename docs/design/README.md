@@ -26,7 +26,7 @@ The earlier Reedbank playtest is available from the porch. After resolving Len�
 
 **Michael’s brief:** “complex yet simple, and engaging but not engulfing.” Start with one life worth playing. Give the player room to develop several, bring them together, and eventually take on raids with a group they know intimately.
 
-[Player journey](#player-journey) · [Look and controls](#look-and-controls) · [Experiments](#experiments) · [Open questions](#open-questions) · [Sources](#sources)
+[Quality direction for builders](quality-direction.md) (proposed, 2026-12-22) · [Player journey](#player-journey) · [Look and controls](#look-and-controls) · [Experiments](#experiments) · [Open questions](#open-questions) · [Sources](#sources)
 
 ## The opening through level 9
 
